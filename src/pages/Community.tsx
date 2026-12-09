@@ -233,6 +233,10 @@ export default function Community({ currentUser }: CommunityProps) {
                               <option value="">Unassigned</option>
                               <option value="SANJU">SANJU</option>
                               <option value="UMA MAHESHWARI">UMA MAHESHWARI</option>
+                              <option value="SHARNYA">SHARNYA</option>
+                              <option value="ASWIN">ASWIN</option>
+                              <option value="DEVIKA">DEVIKA</option>
+                              <option value="BISMI">BISMI</option>
                             </select>
                             <button
                               style={{ marginLeft: 8 }}

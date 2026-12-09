@@ -3477,3 +3477,8 @@ nav a.active {
   font-size: .86rem;
 }
 
+/* Keep the passenger counts visible as three equal fields. */
+.booking-modal .two-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 650px) {
+  .booking-modal .two-fields { grid-template-columns: 1fr; }
+}

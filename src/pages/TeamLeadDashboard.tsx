@@ -4,7 +4,7 @@ import { teamLeadAPI, type TeamLeadCredentials } from '../api/client';
 
 type Agent = { id: number; name: string; email: string; phone?: string; role: string; salesExecutive?: string; createdAt?: string };
 type Customer = { id: number; name: string; email: string; phone: string; trips: number; joined: string; active: boolean };
-type Booking = { id: string; customer: string; route: string; date: string; amount: number; received: number; previous: number; adults: number; kids: number; executive: string; active: boolean; paymentMode: string; remarks: string };
+type Booking = { id: string; customer: string; route: string; date: string; amount: number; received: number; previous: number; adults: number; kids: number; infants: number; executive: string; active: boolean; paymentMode: string; remarks: string };
 type Reward = { id: number; agent: string; traveler: string; bookingId?: string; amount: number; note: string; status: string; createdAt: string };
 type TeamLeadView = 'overview' | 'agents' | 'bookings' | 'rewards' | 'customers';
 
