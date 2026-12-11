@@ -8,7 +8,13 @@ const developmentApiBaseUrls = import.meta.env.DEV
 // hosting provider's environment variables.
 const API_BASE_URL_CANDIDATES = [configuredApiBaseUrl, ...developmentApiBaseUrls]
   .filter(Boolean)
-  .map((baseUrl) => baseUrl!.replace(/\/$/, '')) as string[];
+  .map((baseUrl) => {
+    const normalized = baseUrl!.replace(/\/$/, '');
+    // The backend mounts its routes below /api. Accept either a complete
+    // base URL or the API host alone so a Vercel env-var typo cannot produce
+    // requests to /auth/* instead of /api/auth/*.
+    return /\/api$/i.test(normalized) ? normalized : `${normalized}/api`;
+  }) as string[];
 
 const API_BASE_URL = API_BASE_URL_CANDIDATES[0];
 
