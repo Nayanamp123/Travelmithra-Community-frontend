@@ -2,11 +2,14 @@ const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
 const developmentApiBaseUrls = import.meta.env.DEV
   ? [ 'http://localhost:4002/api', 'http://localhost:4001/api']
   : [];
+const productionApiBaseUrls = import.meta.env.PROD
+  ? ['https://api.travelmithra.com/api']
+  : [];
 
 // Never send a production request to localhost. Vite replaces these values at
 // build time, so a deployed build must receive VITE_API_BASE_URL from the
 // hosting provider's environment variables.
-const API_BASE_URL_CANDIDATES = [configuredApiBaseUrl, ...developmentApiBaseUrls]
+const API_BASE_URL_CANDIDATES = [configuredApiBaseUrl, ...productionApiBaseUrls, ...developmentApiBaseUrls]
   .filter(Boolean)
   .map((baseUrl) => {
     const normalized = baseUrl!.replace(/\/$/, '');
