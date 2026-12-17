@@ -58,35 +58,22 @@ export default function Login({
         navigate('/agent-sales');
         return;
       }
-      // =========================
-      // ADMIN LOGIN
-      // =========================
-      if (mode === 'admin') {
-        const username = email.trim();
-        const adminPassword = password.trim();
-
-        await adminAPI.login(
-          username,
-          adminPassword
-        );
-
-        onAdminLogin({
-          username,
-          password: adminPassword,
-        });
-
-        navigate('/admin-management');
-        return;
-      }
-
-      // =========================
-      // TRAVELER LOGIN
-      // =========================
+      let response;
       try {
-        const response = await authAPI.login(
-          email,
-          password
-        );
+        response = await authAPI.login(email, password);
+      } catch (userError) {
+        // The same form also supports the configured admin credentials.
+        try {
+          const username = email.trim();
+          const adminPassword = password.trim();
+          await adminAPI.login(username, adminPassword);
+          onAdminLogin({ username, password: adminPassword });
+          navigate('/admin-management');
+          return;
+        } catch {
+          throw userError;
+        }
+      }
 
         const { user, bookings } = response;
 
@@ -98,36 +85,7 @@ export default function Login({
 
         onLogin({ ...user, bookings, loginPassword: password } as typeof user);
 
-        navigate(user.role === 'team_lead' ? '/team-lead' : '/dashboard');
-      } catch (travelerError) {
-        // Only try the legacy admin credentials when the API responded with
-        // an authentication error. Do not hide network/configuration errors
-        // behind a second request, which used to surface as "Failed to fetch".
-        const isAuthenticationFailure = travelerError instanceof Error &&
-          /invalid|incorrect|not found|unauthorized|credentials|login failed/i.test(travelerError.message);
-
-        if (!isAuthenticationFailure) {
-          throw travelerError;
-        }
-
-        // =========================
-        // FALLBACK ADMIN LOGIN
-        // =========================
-        const username = email.trim();
-        const adminPassword = password.trim();
-
-        await adminAPI.login(
-          username,
-          adminPassword
-        );
-
-        onAdminLogin({
-          username,
-          password: adminPassword,
-        });
-
-        navigate('/admin-management');
-      }
+      navigate(user.role === 'team_lead' ? '/team-lead' : '/dashboard');
     } catch (err) {
       setError(
         err instanceof Error

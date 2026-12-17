@@ -3482,3 +3482,18 @@ nav a.active {
 @media (max-width: 650px) {
   .booking-modal .two-fields { grid-template-columns: 1fr; }
 }
+ .core-memory-page { padding: 42px 5vw 64px; background: #f8f6f0; min-height: 100%; color: #153f3d; }
+.community-members-card + .grid-2, .community-members-card ~ .previous-trips-section { display: none; }
+/* Issue Reward now asks only for traveler and amount. */
+.crm-modal label:has(select[name="agent"]), .crm-modal label:has(input[name="bookingId"]), .crm-modal label:has(input[name="note"]), .crm-modal > .empty-state { display: none; }
+.core-memory-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 34px; }
+.core-memory-heading h1 { margin: 0; font-size: clamp(2.6rem, 5vw, 5rem); line-height: .98; letter-spacing: -0.06em; }
+.core-memory-heading p { margin: 0 0 8px; color: #6d8990; font-size: 1.05rem; }
+.core-memory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.core-memory-card { position: relative; min-height: 330px; overflow: hidden; border-radius: 28px; background: #214745; }
+.core-memory-card img { width: 100%; height: 100%; min-height: 330px; display: block; object-fit: cover; }
+.core-memory-card::after { content: ''; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgba(4, 28, 27, .9)); }
+.core-memory-overlay { position: absolute; z-index: 1; left: 34px; right: 24px; bottom: 28px; color: white; }
+.core-memory-overlay span { color: #ffc34e; text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; font-weight: 800; }
+.core-memory-overlay h2 { margin: 12px 0 0; font-size: 2.1rem; }
+@media (max-width: 760px) { .core-memory-heading { display: block; } .core-memory-heading p { margin-top: 16px; } .core-memory-grid { grid-template-columns: 1fr; } }

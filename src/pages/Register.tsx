@@ -1,10 +1,10 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { authAPI } from '../api/client';
 
 type RegisterProps = { onRegister: (user: { id?: number; name: string; email: string; avatar?: string; role?: string }) => void };
-type RegistrationData = { name: string; username: string; phone: string; password: string; avatar?: string; referral?: string; salesExecutive?: string };
+type RegistrationData = { name: string; username: string; phone: string; password: string; avatar?: string; referral?: string; salesExecutive?: string; dateOfBirth?: string; role: 'agent' | 'member' };
 
 export default function Register({ onRegister }: RegisterProps) {
   const navigate = useNavigate();
@@ -18,8 +18,13 @@ export default function Register({ onRegister }: RegisterProps) {
   const [agreementDate, setAgreementDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [registrationChallenge, setRegistrationChallenge] = useState('');
   const [registrationOtp, setRegistrationOtp] = useState('');
+  const [atcs, setAtcs] = useState<{ name: string; email: string; phone?: string }[]>([]);
+  const [atcSearch, setAtcSearch] = useState('');
   const [consultantId] = useState(() => `TM-${Math.floor(100000 + Math.random() * 900000)}`);
   const referral = new URLSearchParams(location.search).get('ref') || '';
+  const isMemberRegistration = new URLSearchParams(location.search).get('type') === 'member';
+  useEffect(() => { if (isMemberRegistration) authAPI.listAtcs().then(setAtcs).catch(() => setAtcs([])); }, [isMemberRegistration]);
+  const filteredAtcs = atcs.filter((atc) => `${atc.name} ${atc.email}`.toLowerCase().includes(atcSearch.toLowerCase()));
 
   const readFile = (file?: File) => new Promise<string | undefined>((resolve, reject) => {
     if (!file) return resolve(undefined);
@@ -47,7 +52,7 @@ export default function Register({ onRegister }: RegisterProps) {
     const value = (name: string) => (form.elements.namedItem(name) as HTMLInputElement).value.trim();
     try {
       const avatar = await readFile((form.elements.namedItem('registerAvatar') as HTMLInputElement).files?.[0]);
-      setPending({ name: value('registerName'), username: value('registerUsername'), phone: value('registerPhone'), password: value('registerPassword'), avatar, referral: value('referralCode'), salesExecutive: value('salesExecutive') });
+      setPending({ name: value('registerName'), username: value('registerUsername'), phone: value('registerPhone'), password: value('registerPassword'), avatar, referral: value('referralCode'), salesExecutive: value('salesExecutive'), dateOfBirth: isMemberRegistration ? value('dateOfBirth') : undefined, role: isMemberRegistration ? 'member' : 'agent' });
       setStep('rules');
     } catch (err) { setError(err instanceof Error ? err.message : 'Please check your details'); }
   };
@@ -57,7 +62,7 @@ export default function Register({ onRegister }: RegisterProps) {
     setLoading(true); setError('');
     try {
       if (!registrationChallenge) {
-        const sent = await authAPI.sendRegistrationOtp({ name: pending.name, username: pending.username, phone: pending.phone, password: pending.password, avatar: pending.avatar, referralCode: pending.referral || undefined, termsAccepted: true, consultantId, salesExecutive: pending.salesExecutive });
+        const sent = await authAPI.sendRegistrationOtp({ name: pending.name, username: pending.username, phone: pending.phone, password: pending.password, avatar: pending.avatar, referralCode: pending.referral || undefined, termsAccepted: true, consultantId, salesExecutive: pending.salesExecutive, dateOfBirth: pending.dateOfBirth, role: pending.role });
         setRegistrationChallenge(sent.challengeId); setError(`Enter the OTP sent to ${sent.maskedEmail}.`); setLoading(false); return;
       }
       const response = await authAPI.verifyRegistrationOtp(registrationChallenge, registrationOtp);
@@ -74,13 +79,14 @@ export default function Register({ onRegister }: RegisterProps) {
 
   return <section className={`auth-page ${step === 'rules' ? 'rules-auth-page' : ''}`}><div className={step === 'rules' ? 'rules-card' : 'card auth-card compact-register-card'}>
     {step === 'details' ? <>
-      <p className="section-kicker">Join Travelmithra</p><h3>Create your account</h3><p className="auth-copy">Enter your details to apply as an agent.</p>
+      <p className="section-kicker">Join Travelmithra</p><h3>Create your account</h3><p className="auth-copy">{isMemberRegistration ? 'Register as a Travelmithra member.' : 'Enter your details to apply as an agent.'}</p>
       {error && <div className="error-message">{error}</div>}
       <form onSubmit={continueToRules}>
         <label htmlFor="registerName">Member name</label><input id="registerName" name="registerName" type="text" placeholder="Your name" required />
         <label htmlFor="consultantId">Consultant ID</label><input id="consultantId" name="consultantId" type="text" value={consultantId} readOnly aria-label="Automatically generated consultant ID" />
         <label htmlFor="registerPhone">Phone number</label><input id="registerPhone" name="registerPhone" type="tel" placeholder="Your phone number" required />
-        <label htmlFor="salesExecutive">Team Lead</label><select id="salesExecutive" name="salesExecutive" defaultValue="SANJU" required><option value="SANJU">SANJU</option><option value="UMA MAHESHWARI">UMA MAHESHWARI</option><option value="SHARNYA">SHARNYA</option><option value="ASWIN">ASWIN</option><option value="DEVIKA">DEVIKA</option><option value="BISMI">BISMI</option></select>
+        {isMemberRegistration && <><label htmlFor="dateOfBirth">Date of birth</label><input id="dateOfBirth" name="dateOfBirth" type="date" required /></>}
+        <label htmlFor="salesExecutive">{isMemberRegistration ? 'ATC Name' : 'Team Lead'}</label>{isMemberRegistration ? <><input id="salesExecutive" name="salesExecutive" type="search" list="atc-options" value={atcSearch} onChange={(event) => setAtcSearch(event.target.value)} placeholder="Search and select ATC" required /><datalist id="atc-options">{filteredAtcs.map((atc) => <option key={atc.email} value={atc.name}>{atc.email}{atc.phone ? ` — ${atc.phone}` : ''}</option>)}</datalist></> : <select id="salesExecutive" name="salesExecutive" defaultValue="" required><option value="" disabled>Select Team Lead</option><option value="SANJU">SANJU</option><option value="UMA MAHESHWARI">UMA MAHESHWARI</option><option value="SHARNYA">SHARNYA</option><option value="ASWIN">ASWIN</option><option value="DEVIKA">DEVIKA</option><option value="BISMI">BISMI</option></select>}
         <label htmlFor="referralCode">Referral link or code <span className="optional-label">(optional)</span></label><input id="referralCode" name="referralCode" type="text" defaultValue={referral} placeholder="Paste referral link or code" autoComplete="off" /><small className="field-hint">If someone shared a Travelmithra referral link, paste it here.</small>
         <label htmlFor="registerUsername">Email address</label><input id="registerUsername" name="registerUsername" type="email" placeholder="agent@example.com" required />
         <label htmlFor="registerPassword">Password</label><input id="registerPassword" name="registerPassword" type="password" placeholder="Choose a password" required />

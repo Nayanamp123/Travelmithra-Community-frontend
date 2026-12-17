@@ -1,6 +1,6 @@
 const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
 const developmentApiBaseUrls = import.meta.env.DEV
-  ? [ 'http://localhost:4002/api', 'http://localhost:4001/api']
+  ? [ 'http://localhost:4001/api']
   : [];
 const productionApiBaseUrls = import.meta.env.PROD
   ? ['https://api.travelmithra.com/api']
@@ -79,6 +79,11 @@ export type TeamLeadCredentials = {
 // ===== USER AUTHENTICATION API =====
 
 export const authAPI = {
+  listAtcs: async () => {
+    const response = await request('/auth/atcs');
+    if (!response.ok) throw new Error('Could not load ATCs');
+    return response.json() as Promise<{ name: string; email: string }[]>;
+  },
   sendRegistrationOtp: async (payload: Record<string, unknown>) => {
     const response = await request('/auth/register/send-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     if (!response.ok) { const error = await response.json(); throw new Error(error.error || 'Could not send registration OTP'); }
@@ -330,10 +335,10 @@ export const profileAPI = {
     return response.json();
   },
 
-  updateUserRole: async (userId: number, role: string) => {
+  updateUserRole: async (userId: number, role: string, credentials?: AdminCredentials | null) => {
     const response = await fetch(`${API_BASE_URL}/users/${userId}/role`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(credentials ? adminHeaders(credentials) : {}) },
       body: JSON.stringify({ role }),
     });
     if (!response.ok) {
@@ -343,10 +348,10 @@ export const profileAPI = {
     return response.json();
   },
 
-  updateUserTeamLead: async (userId: number, salesExecutive: string | null) => {
+  updateUserTeamLead: async (userId: number, salesExecutive: string | null, credentials?: AdminCredentials | null) => {
     const response = await fetch(`${API_BASE_URL}/users/${userId}/team-lead`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(credentials ? adminHeaders(credentials) : {}) },
       body: JSON.stringify({ salesExecutive }),
     });
     if (!response.ok) {
@@ -356,9 +361,9 @@ export const profileAPI = {
     return response.json();
   },
 
-  deleteUser: async (userId: number) => {
+  deleteUser: async (userId: number, credentials?: AdminCredentials | null) => {
     const response = await fetch(`${API_BASE_URL}/users/${userId}`, {
-      method: 'DELETE',
+      method: 'DELETE', headers: credentials ? adminHeaders(credentials) : undefined,
     });
     if (!response.ok) {
       const error = await response.json();

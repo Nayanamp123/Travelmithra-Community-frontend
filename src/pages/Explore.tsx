@@ -1,0 +1,3 @@
+const destinations = [{ name: 'Kashmir', image: '/core-memory-kashmir.jpeg' }, { name: 'Bhutan', image: '/core-memory-trip.jpg' }, { name: 'Vietnam', image: '/vietnam2.jpg' }, { name: 'Himalayan journeys', image: '/core-memory-kashmir.jpeg' }];
+export default function Explore() { return <section className="page-section"><div className="feature-grid">{destinations.map((destination) => <article className="feature-card" key={destination.name}><img src={destination.image} alt={destination.name} style={{ width: '100%', height: 220, objectFit: 'cover', borderRadius: 12 }} /><h3>{destination.name}</h3></article>)}</div></section>; }
+

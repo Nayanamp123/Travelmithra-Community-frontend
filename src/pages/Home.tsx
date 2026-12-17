@@ -114,7 +114,8 @@ export default function Home() {
           <a href="#why-travelmithra">Why us</a>
         </nav>
         <div className="home-nav-actions">
-          <Link to="/register" className="nav-member">Become a member</Link>
+          <Link to="/register" className="nav-member">ATC</Link>
+          <Link to="/register?type=member" className="nav-member">Member</Link>
           <Link to="/login" className="nav-login-separate">Log in</Link>
         </div>
       </header>

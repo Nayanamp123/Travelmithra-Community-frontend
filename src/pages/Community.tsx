@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { profileAPI } from '../api/client';
+import { adminAPI, profileAPI, type AdminCredentials } from '../api/client';
 
 type CommunityMember = {
   id?: number;
@@ -14,6 +14,7 @@ type CommunityMember = {
 
 type CommunityProps = {
   currentUser: { id?: number; name: string; email: string; avatar?: string; role?: string } | null;
+  adminCredentials?: AdminCredentials | null;
 };
 
 const featuredStories = [
@@ -37,7 +38,7 @@ const featuredStories = [
   },
 ];
 
-export default function Community({ currentUser }: CommunityProps) {
+export default function Community({ currentUser, adminCredentials }: CommunityProps) {
   const storiesRef = useRef<HTMLElement | null>(null);
   const [showStories, setShowStories] = useState(false);
 
@@ -51,16 +52,17 @@ export default function Community({ currentUser }: CommunityProps) {
   const [membersError, setMembersError] = useState('');
   const [managing, setManaging] = useState(false);
   const [actionMessage, setActionMessage] = useState('');
-  const sortedMembers = [...members].sort((firstMember, secondMember) =>
-    firstMember.name.localeCompare(secondMember.name, undefined, { sensitivity: 'base' })
-  );
-  const isSuperAdmin = currentUser?.role === 'superadmin';
+  const roleOrder: Record<string, number> = { superadmin: 0, admin: 0, team_lead: 1, agent: 2, sales_executive: 2, member: 3 };
+  const sortedMembers = [...members].sort((firstMember, secondMember) => {
+    const roleDifference = (roleOrder[firstMember.role || 'member'] ?? 4) - (roleOrder[secondMember.role || 'member'] ?? 4);
+    return roleDifference || firstMember.name.localeCompare(secondMember.name, undefined, { sensitivity: 'base' });
+  });
+  const isSuperAdmin = Boolean(adminCredentials) || currentUser?.role === 'superadmin';
 
   useEffect(() => {
     let isActive = true;
 
-    profileAPI
-      .getAllUsers()
+    (adminCredentials ? adminAPI.getUsers(adminCredentials) : profileAPI.getAllUsers())
       .then((registeredUsers: CommunityMember[]) => {
         if (!isActive) {
           return;
@@ -96,7 +98,7 @@ export default function Community({ currentUser }: CommunityProps) {
     return () => {
       isActive = false;
     };
-  }, []);
+  }, [adminCredentials]);
 
   const exportCSV = () => {
     if (members.length === 0) return;
@@ -123,7 +125,7 @@ export default function Community({ currentUser }: CommunityProps) {
   const updateRole = async (userId?: number, role?: string) => {
     if (!userId || !role) return;
     try {
-      await profileAPI.updateUserRole(userId, role);
+      await profileAPI.updateUserRole(userId, role, adminCredentials);
       setMembers((prev) => prev.map((m) => (m.id === userId ? { ...m, role } : m)));
       setActionMessage('Role updated');
       setTimeout(() => setActionMessage(''), 2500);
@@ -136,7 +138,7 @@ export default function Community({ currentUser }: CommunityProps) {
   const updateTeamLead = async (userId: number | undefined, salesExecutive: string) => {
     if (!userId) return;
     try {
-      await profileAPI.updateUserTeamLead(userId, salesExecutive || null);
+      await profileAPI.updateUserTeamLead(userId, salesExecutive || null, adminCredentials);
       setMembers((prev) => prev.map((member) => member.id === userId ? { ...member, sales_executive: salesExecutive || null } : member));
       setActionMessage('Team Lead assignment updated');
       setTimeout(() => setActionMessage(''), 2500);
@@ -150,7 +152,7 @@ export default function Community({ currentUser }: CommunityProps) {
     if (!userId) return;
     if (!confirm('Delete this user? This action is irreversible.')) return;
     try {
-      await profileAPI.deleteUser(userId);
+      await profileAPI.deleteUser(userId, adminCredentials);
       setMembers((prev) => prev.filter((m) => m.id !== userId));
       setActionMessage('User deleted');
       setTimeout(() => setActionMessage(''), 2500);
@@ -209,19 +211,20 @@ export default function Community({ currentUser }: CommunityProps) {
                           <strong>{member.name}</strong>
                         </td>
                         {isSuperAdmin && <td>{member.email ?? '-'}</td>}
-                        {isSuperAdmin && <td>{member.role ?? 'member'}</td>}
+                        {isSuperAdmin && <td>{member.role === 'superadmin' ? 'Admin' : member.role === 'team_lead' ? 'Team Lead' : member.role === 'sales_executive' ? 'Agent' : member.role === 'agent' ? 'Agent' : 'Member'}</td>}
                         {isSuperAdmin && <td>{member.sales_executive ?? 'Unassigned'}</td>}
                         {isSuperAdmin && <td>{member.referred_by_name ?? '-'}</td>}
                         {isSuperAdmin && <td>{member.referral_code ?? '-'}</td>}
                         {isSuperAdmin && <td>{member.joined ?? '-'}</td>}
-                        {managing && isSuperAdmin && (
+                        {isSuperAdmin && (
                           <td>
                             <select
                               value={member.role ?? 'member'}
                               onChange={(e) => updateRole(member.id, e.target.value)}
                             >
                               <option value="member">member</option>
-                              <option value="moderator">moderator</option>
+                              <option value="agent">agent</option>
+                              <option value="sales_executive">sales_executive</option>
                               <option value="team_lead">team_lead</option>
                               <option value="superadmin">superadmin</option>
                             </select>
@@ -231,12 +234,7 @@ export default function Community({ currentUser }: CommunityProps) {
                               onChange={(e) => updateTeamLead(member.id, e.target.value)}
                             >
                               <option value="">Unassigned</option>
-                              <option value="SANJU">SANJU</option>
-                              <option value="UMA MAHESHWARI">UMA MAHESHWARI</option>
-                              <option value="SHARNYA">SHARNYA</option>
-                              <option value="ASWIN">ASWIN</option>
-                              <option value="DEVIKA">DEVIKA</option>
-                              <option value="BISMI">BISMI</option>
+                              {(member.role === 'agent' || member.role === 'sales_executive') ? <><option value="BISMI">BISMI</option><option value="DEVIKA">DEVIKA</option></> : <><option value="SANJU">SANJU</option><option value="UMA MAHESHWARI">UMA MAHESHWARI</option><option value="SHARNYA">SHARNYA</option><option value="ASWIN">ASWIN</option><option value="DEVIKA">DEVIKA</option><option value="BISMI">BISMI</option>{members.filter((candidate) => candidate.role === 'agent' || candidate.role === 'sales_executive').map((agent) => <option key={agent.id} value={agent.name}>{agent.name}</option>)}</>}
                             </select>
                             <button
                               style={{ marginLeft: 8 }}

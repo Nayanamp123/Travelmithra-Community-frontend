@@ -19,6 +19,8 @@ import TeamLeadSidebar from './components/TeamLeadSidebar';
 import AgentSales from './pages/AgentSales';
 import AgentRewards from './pages/AgentRewards';
 import TeamLeadDashboard from './pages/TeamLeadDashboard';
+import Explore from './pages/Explore';
+import CoreMemory from './pages/CoreMemory';
 
 type CurrentUser = {
   id?: number;
@@ -172,7 +174,7 @@ function AppLayout({
         path="/community"
         element={
           canAccessUserPages && !isTeamLead ? (
-            <Community currentUser={currentUser} />
+            <Community currentUser={currentUser} adminCredentials={adminCredentials} />
           ) : (
             <Navigate to="/login" replace />
           )
@@ -198,6 +200,8 @@ function AppLayout({
           )
         }
       />
+      <Route path="/explore" element={canAccessUserPages ? <Explore /> : <Navigate to="/login" replace />} />
+      <Route path="/core-memory" element={canAccessUserPages ? <CoreMemory /> : <Navigate to="/login" replace />} />
       <Route
         path="/contact-us"
         element={
@@ -259,8 +263,8 @@ function AppLayout({
               <NavLink to="/community">Community</NavLink>
               <NavLink to="/features">Features</NavLink>
               <NavLink to="/support">Support</NavLink>
-              <NavLink to="/agent-sales">Agent Sales</NavLink>
-              <NavLink to="/agent-rewards">Reward Session</NavLink>
+              <NavLink to="/explore">Explore</NavLink>
+              <NavLink to="/core-memory">Core Memory</NavLink>
               <NavLink to="/profile">Profile</NavLink>
             </>}
           </nav>
@@ -283,3 +287,4 @@ function AppLayout({
 }
 
 export default App;
+
