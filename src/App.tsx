@@ -140,6 +140,7 @@ function AppLayout({
       <Route path="/agent-rewards" element={isAgent && currentUser ? <AgentRewards username={currentUser.email} /> : <Navigate to="/login" replace />} />
       <Route path="/team-lead" element={isTeamLead && currentUser?.loginPassword ? <TeamLeadDashboard credentials={{ username: currentUser.email, password: currentUser.loginPassword }} /> : <Navigate to="/login" replace />} />
       <Route path="/team-lead/agents" element={isTeamLead && currentUser?.loginPassword ? <TeamLeadDashboard credentials={{ username: currentUser.email, password: currentUser.loginPassword }} /> : <Navigate to="/login" replace />} />
+      <Route path="/team-lead/members" element={isTeamLead && currentUser?.loginPassword ? <TeamLeadDashboard credentials={{ username: currentUser.email, password: currentUser.loginPassword }} /> : <Navigate to="/login" replace />} />
       <Route path="/team-lead/bookings" element={isTeamLead && currentUser?.loginPassword ? <TeamLeadDashboard credentials={{ username: currentUser.email, password: currentUser.loginPassword }} /> : <Navigate to="/login" replace />} />
       <Route path="/team-lead/rewards" element={isTeamLead && currentUser?.loginPassword ? <TeamLeadDashboard credentials={{ username: currentUser.email, password: currentUser.loginPassword }} /> : <Navigate to="/login" replace />} />
       <Route path="/team-lead/customers" element={isTeamLead && currentUser?.loginPassword ? <TeamLeadDashboard credentials={{ username: currentUser.email, password: currentUser.loginPassword }} /> : <Navigate to="/login" replace />} />
@@ -158,6 +159,7 @@ function AppLayout({
       <Route path="/reports" element={adminCredentials ? <AdminManagement credentials={adminCredentials} /> : <Navigate to="/login" replace />} />
       <Route path="/rewards" element={adminCredentials ? <AdminManagement credentials={adminCredentials} /> : <Navigate to="/login" replace />} />
       <Route path="/agents" element={adminCredentials ? <AdminManagement credentials={adminCredentials} /> : <Navigate to="/login" replace />} />
+      <Route path="/members" element={adminCredentials ? <Community currentUser={currentUser} adminCredentials={adminCredentials} /> : <Navigate to="/login" replace />} />
       <Route
         path="/dashboard"
         element={

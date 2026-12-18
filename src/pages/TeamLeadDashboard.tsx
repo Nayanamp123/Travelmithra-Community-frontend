@@ -3,10 +3,11 @@ import { useLocation } from 'react-router-dom';
 import { teamLeadAPI, type TeamLeadCredentials } from '../api/client';
 
 type Agent = { id: number; name: string; email: string; phone?: string; role: string; salesExecutive?: string; createdAt?: string };
+type Member = { id: number; name: string; email: string; phone?: string; agentName?: string; createdAt?: string };
 type Customer = { id: number; name: string; email: string; phone: string; trips: number; joined: string; active: boolean };
 type Booking = { id: string; customer: string; route: string; date: string; amount: number; received: number; previous: number; adults: number; kids: number; infants: number; executive: string; active: boolean; paymentMode: string; remarks: string };
 type Reward = { id: number; agent: string; traveler: string; bookingId?: string; amount: number; note: string; status: string; createdAt: string };
-type TeamLeadView = 'overview' | 'agents' | 'bookings' | 'rewards' | 'customers';
+type TeamLeadView = 'overview' | 'agents' | 'members' | 'bookings' | 'rewards' | 'customers';
 
 const money = (value: number) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
 const dateOnly = (value: string) => String(value || '').slice(0, 10) || '—';
@@ -14,6 +15,7 @@ const dateOnly = (value: string) => String(value || '').slice(0, 10) || '—';
 export default function TeamLeadDashboard({ credentials }: { credentials: TeamLeadCredentials }) {
   const { pathname } = useLocation();
   const [agents, setAgents] = useState<Agent[]>([]);
+  const [members, setMembers] = useState<Member[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [rewards, setRewards] = useState<Reward[]>([]);
@@ -23,6 +25,8 @@ export default function TeamLeadDashboard({ credentials }: { credentials: TeamLe
 
   const view: TeamLeadView = pathname.endsWith('/agents')
     ? 'agents'
+    : pathname.endsWith('/members')
+      ? 'members'
     : pathname.endsWith('/bookings') || pathname.endsWith('/reports')
       ? 'bookings'
       : pathname.endsWith('/rewards')
@@ -34,11 +38,13 @@ export default function TeamLeadDashboard({ credentials }: { credentials: TeamLe
   useEffect(() => {
     Promise.all([
       teamLeadAPI.getAgents(credentials),
+      teamLeadAPI.getMembers(credentials),
       teamLeadAPI.getCustomers(credentials),
       teamLeadAPI.getBookings(credentials),
       teamLeadAPI.getRewards(credentials),
-    ]).then(([agentData, customerData, bookingData, rewardData]) => {
+    ]).then(([agentData, memberData, customerData, bookingData, rewardData]) => {
       setAgents(agentData.agents || []);
+      setMembers(memberData.members || []);
       setCustomers(customerData.customers || []);
       setBookings(bookingData.bookings || []);
       setRewards(rewardData.rewards || []);
@@ -65,6 +71,7 @@ export default function TeamLeadDashboard({ credentials }: { credentials: TeamLe
   const pageTitles: Record<TeamLeadView, string> = {
     overview: 'Team Lead Dashboard',
     agents: 'My Agents',
+    members: 'My Members',
     bookings: 'Bookings & Reports',
     rewards: 'Agent Rewards',
     customers: 'Customers & Trips',
@@ -72,6 +79,7 @@ export default function TeamLeadDashboard({ credentials }: { credentials: TeamLe
   const pageSubtitles: Record<TeamLeadView, string> = {
     overview: 'A quick view of your team activity and customer operations.',
     agents: 'View the agents assigned to your team.',
+    members: 'View members assigned through your agents.',
     bookings: 'Review agent sales, booking payments and trip details.',
     rewards: 'Review reward details issued to your agents.',
     customers: 'View customer records and their trip and payment details.',
@@ -98,6 +106,11 @@ export default function TeamLeadDashboard({ credentials }: { credentials: TeamLe
     {view === 'agents' && <>
       <div className="crm-toolbar"><div><h3>Assigned sales executives</h3><p>Only agents assigned to your Team Lead account are shown here.</p></div></div>
       <div className="crm-table-wrap"><table className="crm-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Team Lead</th></tr></thead><tbody>{agents.map((agent) => <tr key={agent.id}><td><strong>{agent.name}</strong></td><td>{agent.email}</td><td>{agent.phone || '—'}</td><td>{agent.role}</td><td>{agent.salesExecutive || '—'}</td></tr>)}</tbody></table>{!agents.length && <p className="empty-state">No agents found.</p>}</div>
+    </>}
+
+    {view === 'members' && <>
+      <div className="crm-toolbar"><div><h3>Assigned Members</h3><p>Members connected to your assigned agents are shown here.</p></div></div>
+      <div className="crm-table-wrap"><table className="crm-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Agent / ATC</th></tr></thead><tbody>{members.map((member) => <tr key={member.id}><td><strong>{member.name}</strong></td><td>{member.email}</td><td>{member.phone || '—'}</td><td>{member.agentName || '—'}</td></tr>)}</tbody></table>{!members.length && <p className="empty-state">No members found.</p>}</div>
     </>}
 
     {view === 'bookings' && <>

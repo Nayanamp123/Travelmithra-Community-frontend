@@ -61,6 +61,11 @@ export default function Register({ onRegister }: RegisterProps) {
     if (!pending || !agreed) return;
     setLoading(true); setError('');
     try {
+      if (isMemberRegistration) {
+        const response = await authAPI.register(pending.name, pending.username, pending.phone, pending.password, pending.avatar, pending.referral, true, consultantId, pending.salesExecutive, pending.dateOfBirth, 'member');
+        onRegister(response.user); navigate('/dashboard');
+        return;
+      }
       if (!registrationChallenge) {
         const sent = await authAPI.sendRegistrationOtp({ name: pending.name, username: pending.username, phone: pending.phone, password: pending.password, avatar: pending.avatar, referralCode: pending.referral || undefined, termsAccepted: true, consultantId, salesExecutive: pending.salesExecutive, dateOfBirth: pending.dateOfBirth, role: pending.role });
         setRegistrationChallenge(sent.challengeId); setError(`Enter the OTP sent to ${sent.maskedEmail}.`); setLoading(false); return;

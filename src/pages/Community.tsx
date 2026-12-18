@@ -196,7 +196,7 @@ export default function Community({ currentUser, adminCredentials }: CommunityPr
                       <th scope="col">Name</th>
                       {isSuperAdmin && <th scope="col">Email</th>}
                       {isSuperAdmin && <th scope="col">Role</th>}
-                      {isSuperAdmin && <th scope="col">Team Lead</th>}
+                      {isSuperAdmin && <th scope="col">Assigned Agent / Team Lead</th>}
                       {isSuperAdmin && <th scope="col">Referred by</th>}
                       {isSuperAdmin && <th scope="col">Invite Code</th>}
                       {isSuperAdmin && <th scope="col">Joined</th>}

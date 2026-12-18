@@ -94,13 +94,13 @@ export const authAPI = {
     if (!response.ok) { const error = await response.json(); throw new Error(error.error || 'Registration OTP verification failed'); }
     return response.json();
   },
-  register: async (name: string, username: string, phone: string, password: string, avatar?: string, referralCode?: string, termsAccepted = false, consultantId?: string, salesExecutive?: string) => {
+  register: async (name: string, username: string, phone: string, password: string, avatar?: string, referralCode?: string, termsAccepted = false, consultantId?: string, salesExecutive?: string, dateOfBirth?: string, role?: 'agent' | 'member') => {
     const response = await request('/auth/register', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ name, username, phone, password, avatar, referralCode, termsAccepted, consultantId, salesExecutive }),
+      body: JSON.stringify({ name, username, phone, password, avatar, referralCode, termsAccepted, consultantId, salesExecutive, dateOfBirth, role }),
     });
     if (!response.ok) {
       const error = await response.json();
@@ -282,6 +282,11 @@ export const teamLeadAPI = {
   getAgents: async (credentials: TeamLeadCredentials) => {
     const response = await request('/team-lead/agents', { headers: teamLeadHeaders(credentials) });
     if (!response.ok) throw new Error('Failed to fetch team agents');
+    return response.json();
+  },
+  getMembers: async (credentials: TeamLeadCredentials) => {
+    const response = await request('/team-lead/members', { headers: teamLeadHeaders(credentials) });
+    if (!response.ok) throw new Error('Failed to fetch team members');
     return response.json();
   },
   getCustomers: async (credentials: TeamLeadCredentials) => {

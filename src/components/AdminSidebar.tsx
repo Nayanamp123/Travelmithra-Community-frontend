@@ -16,6 +16,7 @@ export default function AdminSidebar({ onLogout }: AdminSidebarProps) {
         <NavLink to="/reports">Reports</NavLink>        
 <NavLink to="/rewards">Rewards</NavLink>
         <NavLink to="/agents">Agents</NavLink>
+        <NavLink to="/members">Members</NavLink>
         <NavLink to="/core-memory">Core Memory</NavLink>
         <NavLink to="/community">Manage Roles</NavLink>
         <NavLink to="/">Customer Site</NavLink>
