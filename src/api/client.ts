@@ -3,7 +3,7 @@ const developmentApiBaseUrls = import.meta.env.DEV
   ? [ 'http://localhost:4001/api']
   : [];
 const productionApiBaseUrls = import.meta.env.PROD
-  ? ['https://api.travelmithra.com/api']
+  ? ['https://dev-api.travelmithra.com/api']
   : [];
 
 // Never send a production request to localhost. Vite replaces these values at
