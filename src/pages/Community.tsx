@@ -5,16 +5,19 @@ type CommunityMember = {
   id?: number;
   name: string;
   email?: string;
+  phone?: string;
   role?: string;
   sales_executive?: string | null;
   joined?: string;
   referral_code?: string;
   referred_by_name?: string;
+  date_of_birth?: string;
 };
 
 type CommunityProps = {
   currentUser: { id?: number; name: string; email: string; avatar?: string; role?: string } | null;
   adminCredentials?: AdminCredentials | null;
+  memberOnly?: boolean;
 };
 
 const featuredStories = [
@@ -38,7 +41,17 @@ const featuredStories = [
   },
 ];
 
-export default function Community({ currentUser, adminCredentials }: CommunityProps) {
+const ageFromDateOfBirth = (dateOfBirth?: string) => {
+  if (!dateOfBirth) return '-';
+  const birthDate = new Date(`${dateOfBirth.slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(birthDate.getTime())) return '-';
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  if (today.getMonth() < birthDate.getMonth() || (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate())) age -= 1;
+  return age >= 0 ? String(age) : '-';
+};
+
+export default function Community({ currentUser, adminCredentials, memberOnly = false }: CommunityProps) {
   const storiesRef = useRef<HTMLElement | null>(null);
   const [showStories, setShowStories] = useState(false);
 
@@ -53,7 +66,8 @@ export default function Community({ currentUser, adminCredentials }: CommunityPr
   const [managing, setManaging] = useState(false);
   const [actionMessage, setActionMessage] = useState('');
   const roleOrder: Record<string, number> = { superadmin: 0, admin: 0, team_lead: 1, agent: 2, sales_executive: 2, member: 3 };
-  const sortedMembers = [...members].sort((firstMember, secondMember) => {
+  const visibleMembers = memberOnly ? members.filter((member) => member.role === 'member') : members;
+  const sortedMembers = [...visibleMembers].sort((firstMember, secondMember) => {
     const roleDifference = (roleOrder[firstMember.role || 'member'] ?? 4) - (roleOrder[secondMember.role || 'member'] ?? 4);
     return roleDifference || firstMember.name.localeCompare(secondMember.name, undefined, { sensitivity: 'base' });
   });
@@ -77,6 +91,7 @@ export default function Community({ currentUser, adminCredentials }: CommunityPr
           joined: (u as any).joined || (u as any).createdAt,
           referral_code: (u as any).referral_code,
           referred_by_name: (u as any).referred_by_name,
+          date_of_birth: (u as any).date_of_birth || (u as any).dateOfBirth,
         }));
 
         setMembers(normalized);
@@ -101,9 +116,9 @@ export default function Community({ currentUser, adminCredentials }: CommunityPr
   }, [adminCredentials]);
 
   const exportCSV = () => {
-    if (members.length === 0) return;
+    if (visibleMembers.length === 0) return;
     const headers = ['id', 'name', 'email', 'role', 'referred_by', 'referral_code', 'joined'];
-    const rows = members.map((m) => [
+    const rows = visibleMembers.map((m) => [
       m.id ?? '',
       m.name,
       m.email ?? '',
@@ -163,23 +178,21 @@ export default function Community({ currentUser, adminCredentials }: CommunityPr
   };
 
   return (
-    <section className="page-section" id="community">
-      <div className="page-header">
-        <h2>Community</h2>
-        <p>Connect with fellow travelers and share your holiday experiences</p>
+    <section className="crm-page" id="community">
+      <div className="crm-toolbar">
+        <div><h2>Member Management</h2><p>Manage registered community members and their assigned agents.</p></div>
       </div>
 
-      <div className="card community-members-card">
-        <h3>Community Members</h3>
+      <div className="crm-card community-members-card">
 
         {loadingMembers && <p>Loading registered users...</p>}
         {membersError && <div className="error-message">{membersError}</div>}
         {isSuperAdmin && (
-          <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
-            <button className="primary-btn" onClick={() => setManaging((m) => !m)}>
+          <div style={{ marginBottom: 16, display: 'flex', gap: 8 }}>
+            <button className="crm-primary" onClick={() => setManaging((m) => !m)}>
               {managing ? 'Close Manager' : 'Manage Members'}
             </button>
-            <button className="primary-btn" onClick={exportCSV}>
+            <button className="crm-primary" onClick={exportCSV}>
               Export CSV
             </button>
             {actionMessage && <span style={{ marginLeft: 8 }}>{actionMessage}</span>}
@@ -189,33 +202,29 @@ export default function Community({ currentUser, adminCredentials }: CommunityPr
         {!loadingMembers && !membersError && (
             <div className="community-members-table-wrap">
               {sortedMembers.length > 0 ? (
-                <table className="community-members-table">
+                <table className="crm-table community-members-table">
                   <thead>
                     <tr>
-                      <th scope="col">No.</th>
-                      <th scope="col">Name</th>
-                      {isSuperAdmin && <th scope="col">Email</th>}
+                      <th scope="col">Member Name</th>
+                      <th scope="col">Age</th>
+                      <th scope="col">Sales Executive</th>
+                      <th scope="col">Mobile</th>
+                      <th scope="col">Mail ID</th>
                       {isSuperAdmin && <th scope="col">Role</th>}
-                      {isSuperAdmin && <th scope="col">Assigned Agent / Team Lead</th>}
-                      {isSuperAdmin && <th scope="col">Referred by</th>}
-                      {isSuperAdmin && <th scope="col">Invite Code</th>}
-                      {isSuperAdmin && <th scope="col">Joined</th>}
                       {managing && isSuperAdmin && <th scope="col">Actions</th>}
                     </tr>
                   </thead>
                   <tbody>
                     {sortedMembers.map((member, index) => (
                       <tr key={member.id ?? `${member.name}-${index}`}>
-                        <td>{index + 1}</td>
                         <td>
                           <strong>{member.name}</strong>
                         </td>
-                        {isSuperAdmin && <td>{member.email ?? '-'}</td>}
+                        <td>{ageFromDateOfBirth(member.date_of_birth)}</td>
+                        <td>{member.sales_executive ?? 'Unassigned'}</td>
+                        <td>{member.phone ?? '-'}</td>
+                        <td>{member.email ?? '-'}</td>
                         {isSuperAdmin && <td>{member.role === 'superadmin' ? 'Admin' : member.role === 'team_lead' ? 'Team Lead' : member.role === 'sales_executive' ? 'Agent' : member.role === 'agent' ? 'Agent' : 'Member'}</td>}
-                        {isSuperAdmin && <td>{member.sales_executive ?? 'Unassigned'}</td>}
-                        {isSuperAdmin && <td>{member.referred_by_name ?? '-'}</td>}
-                        {isSuperAdmin && <td>{member.referral_code ?? '-'}</td>}
-                        {isSuperAdmin && <td>{member.joined ?? '-'}</td>}
                         {isSuperAdmin && (
                           <td>
                             <select

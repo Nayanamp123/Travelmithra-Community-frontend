@@ -3477,6 +3477,13 @@ nav a.active {
   font-size: .86rem;
 }
 
+/* Keep member rows compact while preserving the standard admin table style. */
+.crm-page .community-members-table td {
+  height: 48px;
+  padding: 10px 16px;
+  line-height: 1.2;
+}
+
 /* Keep the passenger counts visible as three equal fields. */
 .booking-modal .two-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 650px) {
