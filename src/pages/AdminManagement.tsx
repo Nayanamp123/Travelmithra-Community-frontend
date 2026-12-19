@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import html2pdf from 'html2pdf.js';
-import { adminAPI, type AdminCredentials } from '../api/client';
+import { adminAPI, profileAPI, type AdminCredentials } from '../api/client';
 import travelMithraLogoAsset from '../assets/travel-mithra-logo.png';
 import thankYouLogoAsset from '../assets/thank-you-logo.png';
 import travelmithrathankyouAsset from '../assets/travel-mithra-thankyou.png';
@@ -341,7 +341,7 @@ function MemberManagement({ credentials }: { credentials: AdminCredentials }) {
   type Member = { id: number; name: string; email?: string; phone?: string; salesExecutive?: string | null; sales_executive?: string | null; dateOfBirth?: string | null; date_of_birth?: string | null; age?: number | null };
   const [members, setMembers] = useState<Member[]>([]);
   useEffect(() => {
-    adminAPI.getUsers(credentials).then((users) => setMembers(users.filter((user: Member & { role?: string }) => user.role === 'member'))).catch(() => setMembers([]));
+    profileAPI.getAllUsers().then((users) => setMembers(users.filter((user: Member & { role?: string }) => user.role === 'member'))).catch(() => setMembers([]));
   }, [credentials]);
   const age = (member: Member) => {
     if (member.age != null && Number.isFinite(Number(member.age))) return Number(member.age);
