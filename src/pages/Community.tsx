@@ -12,6 +12,8 @@ type CommunityMember = {
   referral_code?: string;
   referred_by_name?: string;
   date_of_birth?: string;
+  dateOfBirth?: string | null;
+  age?: number | null;
 };
 
 type CommunityProps = {
@@ -92,6 +94,8 @@ export default function Community({ currentUser, adminCredentials, memberOnly = 
           referral_code: (u as any).referral_code,
           referred_by_name: (u as any).referred_by_name,
           date_of_birth: (u as any).date_of_birth || (u as any).dateOfBirth,
+          dateOfBirth: (u as any).dateOfBirth || (u as any).date_of_birth || null,
+          age: (u as any).age != null ? Number((u as any).age) : null,
         }));
 
         setMembers(normalized);
@@ -211,7 +215,7 @@ export default function Community({ currentUser, adminCredentials, memberOnly = 
                       <th scope="col">Mobile</th>
                       <th scope="col">Mail ID</th>
                       {isSuperAdmin && <th scope="col">Role</th>}
-                      {managing && isSuperAdmin && <th scope="col">Actions</th>}
+                      {isSuperAdmin && <th scope="col">Actions</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -220,38 +224,19 @@ export default function Community({ currentUser, adminCredentials, memberOnly = 
                         <td>
                           <strong>{member.name}</strong>
                         </td>
-                        <td>{ageFromDateOfBirth(member.date_of_birth)}</td>
+                        <td>{member.age != null ? member.age : ageFromDateOfBirth(member.date_of_birth)}</td>
                         <td>{member.sales_executive ?? 'Unassigned'}</td>
                         <td>{member.phone ?? '-'}</td>
                         <td>{member.email ?? '-'}</td>
                         {isSuperAdmin && <td>{member.role === 'superadmin' ? 'Admin' : member.role === 'team_lead' ? 'Team Lead' : member.role === 'sales_executive' ? 'Agent' : member.role === 'agent' ? 'Agent' : 'Member'}</td>}
                         {isSuperAdmin && (
                           <td>
-                            <select
+                            {managing && <><select
                               value={member.role ?? 'member'}
                               onChange={(e) => updateRole(member.id, e.target.value)}
-                            >
-                              <option value="member">member</option>
-                              <option value="agent">agent</option>
-                              <option value="sales_executive">sales_executive</option>
-                              <option value="team_lead">team_lead</option>
-                              <option value="superadmin">superadmin</option>
-                            </select>
-                            <select
-                              style={{ marginLeft: 8 }}
-                              value={member.sales_executive ?? ''}
-                              onChange={(e) => updateTeamLead(member.id, e.target.value)}
-                            >
-                              <option value="">Unassigned</option>
-                              {(member.role === 'agent' || member.role === 'sales_executive') ? <><option value="BISMI">BISMI</option><option value="DEVIKA">DEVIKA</option></> : <><option value="SANJU">SANJU</option><option value="UMA MAHESHWARI">UMA MAHESHWARI</option><option value="SHARNYA">SHARNYA</option><option value="ASWIN">ASWIN</option><option value="DEVIKA">DEVIKA</option><option value="BISMI">BISMI</option>{members.filter((candidate) => candidate.role === 'agent' || candidate.role === 'sales_executive').map((agent) => <option key={agent.id} value={agent.name}>{agent.name}</option>)}</>}
-                            </select>
-                            <button
-                              style={{ marginLeft: 8 }}
-                              onClick={() => removeUser(member.id)}
-                              className="secondary-btn"
-                            >
-                              Delete
-                            </button>
+                            ><option value="member">member</option><option value="agent">agent</option><option value="sales_executive">sales_executive</option><option value="team_lead">team_lead</option><option value="superadmin">superadmin</option></select>
+                            <select style={{ marginLeft: 8 }} value={member.sales_executive ?? ''} onChange={(e) => updateTeamLead(member.id, e.target.value)}><option value="">Unassigned</option>{(member.role === 'agent' || member.role === 'sales_executive') ? <><option value="BISMI">BISMI</option><option value="DEVIKA">DEVIKA</option></> : <><option value="SANJU">SANJU</option><option value="UMA MAHESHWARI">UMA MAHESHWARI</option><option value="SHARNYA">SHARNYA</option><option value="ASWIN">ASWIN</option><option value="DEVIKA">DEVIKA</option><option value="BISMI">BISMI</option>{members.filter((candidate) => candidate.role === 'agent' || candidate.role === 'sales_executive').map((agent) => <option key={agent.id} value={agent.name}>{agent.name}</option>)}</>}</select></>}
+                            <button style={{ marginLeft: 8 }} onClick={() => removeUser(member.id)} className="table-action danger">Delete</button>
                           </td>
                         )}
                       </tr>

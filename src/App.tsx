@@ -159,7 +159,7 @@ function AppLayout({
       <Route path="/reports" element={adminCredentials ? <AdminManagement credentials={adminCredentials} /> : <Navigate to="/login" replace />} />
       <Route path="/rewards" element={adminCredentials ? <AdminManagement credentials={adminCredentials} /> : <Navigate to="/login" replace />} />
       <Route path="/agents" element={adminCredentials ? <AdminManagement credentials={adminCredentials} /> : <Navigate to="/login" replace />} />
-      <Route path="/members" element={adminCredentials ? <Community currentUser={currentUser} adminCredentials={adminCredentials} memberOnly /> : <Navigate to="/login" replace />} />
+      <Route path="/members" element={adminCredentials ? <AdminManagement credentials={adminCredentials} /> : <Navigate to="/login" replace />} />
       <Route
         path="/dashboard"
         element={
