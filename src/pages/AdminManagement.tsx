@@ -338,15 +338,16 @@ function AgentRewards({ bookings, rewards, credentials, onIssued, onRemoved }: {
 }
 
 function MemberManagement({ credentials }: { credentials: AdminCredentials }) {
-  type Member = { id: number; name: string; email?: string; phone?: string; salesExecutive?: string | null; dateOfBirth?: string | null; age?: number | null };
+  type Member = { id: number; name: string; email?: string; phone?: string; salesExecutive?: string | null; sales_executive?: string | null; dateOfBirth?: string | null; date_of_birth?: string | null; age?: number | null };
   const [members, setMembers] = useState<Member[]>([]);
   useEffect(() => {
     adminAPI.getUsers(credentials).then((users) => setMembers(users.filter((user: Member & { role?: string }) => user.role === 'member'))).catch(() => setMembers([]));
   }, [credentials]);
   const age = (member: Member) => {
-    if (member.age != null) return member.age;
-    if (!member.dateOfBirth) return '-';
-    const dob = new Date(`${member.dateOfBirth.slice(0, 10)}T00:00:00`);
+    if (member.age != null && Number.isFinite(Number(member.age))) return Number(member.age);
+    const dateOfBirth = member.dateOfBirth || member.date_of_birth;
+    if (!dateOfBirth) return '-';
+    const dob = new Date(`${dateOfBirth.slice(0, 10)}T00:00:00`);
     const today = new Date();
     let value = today.getFullYear() - dob.getFullYear();
     if (today.getMonth() < dob.getMonth() || (today.getMonth() === dob.getMonth() && today.getDate() < dob.getDate())) value -= 1;
@@ -357,7 +358,7 @@ function MemberManagement({ credentials }: { credentials: AdminCredentials }) {
     try { await adminAPI.deleteUser(credentials, member.id); setMembers((items) => items.filter((item) => item.id !== member.id)); }
     catch (error) { window.alert(error instanceof Error ? error.message : 'Failed to delete member'); }
   };
-  return <><div className="crm-toolbar"><div><h2>Member Management</h2><p>Manage registered members and their complete details.</p></div></div><div className="crm-table-wrap"><table className="crm-table"><thead><tr><th>Member Name</th><th>Age</th><th>Sales Executive</th><th>Mobile</th><th>Mail ID</th><th>Actions</th></tr></thead><tbody>{members.map((member) => <tr key={member.id}><td><strong>{member.name}</strong></td><td>{age(member)}</td><td>{member.salesExecutive || 'Unassigned'}</td><td>{member.phone || '-'}</td><td>{member.email || '-'}</td><td><button type="button" className="table-action danger" onClick={() => remove(member)}>Delete</button></td></tr>)}</tbody></table>{!members.length && <p className="empty-state">No members found.</p>}</div></>;
+  return <><div className="crm-toolbar"><div><h2>Member Management</h2><p>Manage registered members and their complete details.</p></div></div><div className="crm-table-wrap"><table className="crm-table"><thead><tr><th>Member Name</th><th>Age</th><th>Sales Executive</th><th>Mobile</th><th>Mail ID</th><th>Actions</th></tr></thead><tbody>{members.map((member) => <tr key={member.id}><td><strong>{member.name}</strong></td><td>{age(member)}</td><td>{member.salesExecutive || member.sales_executive || 'Unassigned'}</td><td>{member.phone || '-'}</td><td>{member.email || '-'}</td><td><button type="button" className="table-action danger" onClick={() => remove(member)}>Delete</button></td></tr>)}</tbody></table>{!members.length && <p className="empty-state">No members found.</p>}</div></>;
 }
 
 function AgentManagement({ credentials }: { credentials: AdminCredentials }) {
